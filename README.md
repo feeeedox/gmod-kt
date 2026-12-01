@@ -81,6 +81,13 @@ The JDK must match the server architecture.
 
 ## Development
 
+### Base project
+
+You can use this base project to create your own module. It already has the
+dependencies and build scripts set up. You can also use the `gmod-kt-api`
+and `gmod-kt-utils` modules as dependencies in your own project. The base project is available on
+GitHub: [feeeedox/gmod-kt-base](https://github.com/feeeedox/gmod-kt-base)
+
 ### Gradle
 
 ```kotlin
