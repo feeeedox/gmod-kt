@@ -7,4 +7,4 @@ pluginManagement {
 }
 
 rootProject.name = "gmod-kt-core"
-include("demo")
+include("demo", "gmod-kt-utils")

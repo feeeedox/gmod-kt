@@ -89,7 +89,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("com.github.feeeedox:gmod-kt:TAG")
+    compileOnly("com.github.feeeedox.gmod-kt:gmod-kt-api:TAG")
 }
 ```
 
