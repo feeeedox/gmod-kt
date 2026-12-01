@@ -24,29 +24,10 @@ if type(core.restore) ~= "function" then
     return
 end
 
-local HOOKS = {
-    "Initialize",
-    "InitPostEntity",
-}
-
-local function cleanupHooks()
-    for _, eventName in ipairs(HOOKS) do
-        hook.Remove(eventName, "gmod-kt.restore")
-    end
+local loaded, failed = core.restore()
+if type(loaded) ~= "number" then
+    logError(("Restore failed: %s"):format(tostring(failed)))
+    return
 end
 
-local function restoreModules()
-    cleanupHooks()
-
-    local loaded, failed = core.restore()
-    if type(loaded) ~= "number" then
-        logError(("Restore failed: %s"):format(tostring(failed)))
-        return
-    end
-
-    print(("%s Restored %d module(s), %d failed"):format(PREFIX, loaded, failed or 0))
-end
-
-for _, eventName in ipairs(HOOKS) do
-    hook.Add(eventName, "gmod-kt.restore", restoreModules)
-end
+print(("%s Restored %d module(s), %d failed"):format(PREFIX, loaded, failed or 0))

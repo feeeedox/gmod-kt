@@ -120,8 +120,10 @@ kotlin.unload("example")
 kotlin.status()
 ```
 
-Add module names to `garrysmod/kotlin/autoload.txt` to load them on startup.
-Loaded modules are restored after map changes.
+Add module JAR names without `.jar` to `garrysmod/kotlin/autoload.txt`.
+The core loads them from `lua/autorun/server/000_gmod_kt.lua`, so their Lua APIs
+are available to later server autorun scripts. Use `InitPostEntity` for work
+that depends on map entities. Loaded modules are restored after map changes.
 
 ## Lua API
 
