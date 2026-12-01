@@ -169,6 +169,27 @@ internal class RuntimeEngine(
                 }
             }
 
+            bind("list") {
+                manage {
+                    createTable()
+                    val list = top
+                    desired.forEachIndexed { index, id ->
+                        pushNumber((index + 1).toDouble())
+                        pushString(id)
+                        rawSet(list)
+                    }
+                    1
+                }
+            }
+
+            bind("loaded") {
+                manage {
+                    val id = getString(1)
+                    pushBool(id in modules)
+                    1
+                }
+            }
+
             bind("unload") {
                 manage {
                     val id = getString(1)
