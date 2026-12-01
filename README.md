@@ -18,6 +18,32 @@
 
 Write Garry's Mod binary modules in Kotlin using JNI and HotSpot.
 
+## Table of contents
+
+- [How it works](#how-it-works)
+- [Build](#build)
+- [Development](#development)
+    - [Gradle](#gradle)
+    - [Module structure](#module-structure)
+- [Usage](#usage)
+- [Lua API](#lua-api)
+- [Benchmarks](#benchmarks)
+- [Testing](#testing)
+- [AI usage](#ai-usage)
+
+## How it works
+
+SRCDS loads the native bridge, which starts a HotSpot JVM inside the server.
+`kotlin.load()` opens the module JAR and calls `IModule.load()` on the entry
+class named in its manifest. [JVM startup](native/jvm.cpp)
+[Module loading](src/main/kotlin/gmod/internal/RuntimeEngine.kt)
+
+Registered Lua callbacks enter Kotlin through JNI on the engine thread.
+Kotlin uses `ILua` to read arguments and push results onto the Lua stack.
+On a map change, the core unloads modules and invalidates their Lua handles.
+The JVM stays running while the next Lua session restores the modules.
+[Callback bridge](native/lua_functions.cpp)
+
 ## Build
 
 Requirements:
@@ -40,8 +66,9 @@ Set the following environment variables before starting SRCDS:
 
 ```sh
 export GMOD_JAVA_HOME=/path/to/jdk
-export LC_ALL=C.UTF-8
 ```
+
+Alternatively, start SRCDS with `GMOD_JAVA_HOME=/path/to/java  ./srcds_run ...`.
 
 The JDK must match the server architecture.
 
@@ -55,7 +82,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("ovh.fedox.gmod-kt:gmod-kt-api:TAG")
+    compileOnly("com.github.feeeedox:gmod-kt:TAG")
 }
 ```
 
@@ -105,8 +132,33 @@ Loaded modules are restored after map changes.
 
 Only access the Lua API from the engine thread and keep the stack balanced.
 
+## Benchmarks
+
+These measurements come from an earlier core build on 32-bit Linux SRCDS
+with Java 21. The heavy profile measured 200 ticks per case after warm-up.
+
+| Operation                        |       Mean |        P95 |
+|----------------------------------|-----------:|-----------:|
+| JNI empty callback               |   0.265 µs |   0.430 µs |
+| JNI addition                     |   0.328 µs |   0.546 µs |
+| JNI uppercase, 21 B              |   0.855 µs |   1.299 µs |
+| JNI uppercase, 4 KiB             |   6.003 µs |  10.010 µs |
+| Lua xorshift, 200,000 iterations | 271.525 µs | 337.866 µs |
+| JVM xorshift, 200,000 iterations | 281.243 µs | 315.725 µs |
+
+A batch of 1,024 JNI additions took up to 0.583 ms of the 15 ms tick budget.
+
 ## Testing
 
 ```sh
 ./gradlew test
 ```
+
+## AI usage
+
+I used AI to help with benchmarking and the C++ JNI bridge. I write most of my
+projects myself without AI. I started gmod-kt as an experiment and to give
+myself a base for writing Garry's Mod modules in Kotlin, a language I enjoy.
+
+I enjoy seeing what people create and the ideas they bring to life. To me, AI is a tool that can support the development
+process, but it should never replace the creativity, understanding, and ownership behind a project.
