@@ -5,9 +5,22 @@ local function logError(msg)
 end
 
 local ok, err = pcall(require, "kotlin")
-local core = kotlin
-if not ok or type(core) ~= "table" or type(core.restore) ~= "function" then
-    logError(("Could not initialize core: %s"):format(tostring(err)))
+
+if not ok then
+    logError(("Could not load core: %s"):format(tostring(err)))
+    return
+end
+
+local core = _G.kotlin
+
+if type(core) ~= "table" then
+    logError(("Expected global kotlin table, got %s"):format(type(core)))
+    return
+end
+
+if type(core.restore) ~= "function" then
+    logError(("Expected kotlin.restore function, got %s"):format(type(core.restore)))
+    PrintTable(core)
     return
 end
 
