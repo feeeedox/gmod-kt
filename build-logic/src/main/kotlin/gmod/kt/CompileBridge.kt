@@ -14,6 +14,8 @@ import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.ExecOperations
 
+val windowsBuildHost = System.getProperty("os.name").startsWith("Windows")
+
 abstract class JniBridgeExtension {
     /** Server bitness. Defaults to -Parch or -PgmodBits, then 64. */
     abstract val architecture: Property<String>
@@ -46,9 +48,11 @@ abstract class CompileBridge @Inject constructor(
     @get:Input
     abstract val compilerArgs: ListProperty<String>
 
+    private val jniPlatform = if (windowsBuildHost) "win32" else "linux"
+
     @get:InputFiles
     val jniHeaders: List<File>
-        get() = listOf(File(jdkHome.get(), "include/jni.h"), File(jdkHome.get(), "include/linux/jni_md.h"))
+        get() = listOf(File(jdkHome.get(), "include/jni.h"), File(jdkHome.get(), "include/$jniPlatform/jni_md.h"))
 
     @get:OutputFile
     abstract val library: RegularFileProperty
@@ -68,17 +72,25 @@ abstract class CompileBridge @Inject constructor(
         val nativeSources = sources.get().asFileTree.matching { include("*.cpp") }
             .files.sorted().map { it.absolutePath }
 
+        val bits = architecture.get()
+        val nativeIncludes = listOf(headerDir, include, include.resolve(jniPlatform)).map { it.absolutePath }
+        val command = if (windowsBuildHost) {
+            val machine = if (bits == "32") "X86" else "X64"
+            listOf("cl") + compilerArgs.get() + nativeIncludes.map { "/I$it" } + nativeSources +
+                listOf("/Fe${output.absolutePath}", "/link", "/MACHINE:$machine", "/INCREMENTAL:NO")
+        } else {
+            listOf("g++", "-m$bits") + compilerArgs.get() + nativeIncludes.map { "-I$it" } + nativeSources +
+                listOf("-ldl", "-pthread", "-o", output.absolutePath)
+        }
         execOperations.exec {
-            commandLine(
-                listOf("g++", "-m${architecture.get()}") + compilerArgs.get() +
-                    listOf("-I${headerDir.absolutePath}", "-I${include.absolutePath}", "-I${include.resolve("linux").absolutePath}") +
-                    nativeSources + listOf("-ldl", "-pthread", "-o", output.absolutePath),
-            )
+            workingDir(temporaryDir)
+            commandLine(command)
         }
     }
 }
 
 fun bridgeLibraryName(architecture: String): String {
     require(architecture in listOf("32", "64")) { "arch must be 32 or 64" }
+    if (windowsBuildHost) return "gmsv_kotlin_win$architecture.dll"
     return if (architecture == "32") "gmsv_kotlin_linux.dll" else "gmsv_kotlin_linux64.dll"
 }

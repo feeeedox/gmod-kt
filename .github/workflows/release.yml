@@ -1,0 +1,150 @@
+name: Build and release
+
+on:
+  push:
+    branches:
+      - "**"
+    tags:
+      - "**"
+      - "!nightly"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: ${{ !github.event.deleted }}
+    name: Build ${{ matrix.platform }} ${{ matrix.arch }}-bit
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: linux, runner: ubuntu-22.04, arch: "32" }
+          - { platform: linux, runner: ubuntu-22.04, arch: "64" }
+          - { platform: windows, runner: windows-2022, arch: "32", vcarch: x86 }
+          - { platform: windows, runner: windows-2022, arch: "64", vcarch: x64 }
+    runs-on: ${{ matrix.runner }}
+    env:
+      BUILD_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@v7
+        with:
+          repository: Facepunch/gmod-module-base
+          ref: development
+          path: gmod-module-base
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Install Linux 32-bit compiler support
+        if: matrix.platform == 'linux' && matrix.arch == '32'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-multilib
+
+      - name: Build on Linux
+        if: matrix.platform == 'linux'
+        run: ./gradlew --no-daemon check stageCore -Parch="$BUILD_ARCH"
+
+      - name: Build on Windows
+        if: matrix.platform == 'windows'
+        shell: cmd
+        env:
+          VC_ARCH: ${{ matrix.vcarch }}
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VS_PATH=%%i"
+          if not defined VS_PATH exit /b 1
+          call "%VS_PATH%\VC\Auxiliary\Build\vcvarsall.bat" %VC_ARCH% || exit /b 1
+          call gradlew.bat --no-daemon check stageCore -Parch=%BUILD_ARCH%
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: core-${{ matrix.platform }}-${{ matrix.arch }}
+          path: build/dist/garrysmod/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  release:
+    name: Publish GitHub release
+    needs: build
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    concurrency:
+      group: gmod-kt-release-${{ github.ref_type == 'tag' && github.ref_name || 'nightly' }}
+      queue: max
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: core-*
+          path: artifacts
+
+      - name: Package the server files
+        shell: bash
+        run: |
+          mkdir -p package release
+          cp -a artifacts/core-linux-64 package/garrysmod
+          cp artifacts/core-linux-32/lua/bin/gmsv_kotlin_linux.dll package/garrysmod/lua/bin/
+          cp artifacts/core-windows-32/lua/bin/gmsv_kotlin_win32.dll package/garrysmod/lua/bin/
+          cp artifacts/core-windows-64/lua/bin/gmsv_kotlin_win64.dll package/garrysmod/lua/bin/
+          cp package/garrysmod/lua/autorun/server/000_gmod_kt.lua release/
+
+          cat > release/INSTALL.txt <<'INSTALL'
+          gmod-kt-core
+
+          Merge the garrysmod folder in gmod-kt-core.zip into your server installation.
+          The archive includes the Linux and Windows server modules for 32-bit and 64-bit Garry’s Mod.
+          Install Java 21 or newer with the same architecture as the server and point GMOD_JAVA_HOME
+          at that Java installation before starting the server.
+          INSTALL
+          cp release/INSTALL.txt package/
+          ( cd package && zip -qr ../release/gmod-kt-core.zip garrysmod INSTALL.txt )
+
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          assets=(release/gmod-kt-core.zip release/000_gmod_kt.lua release/INSTALL.txt)
+          notes="$RUNNER_TEMP/release-notes.md"
+          {
+            printf 'Build from [`%s`](%s/%s/commit/%s).\n\n' "${GITHUB_SHA:0:12}" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_SHA"
+            printf 'Includes Linux and Windows binaries for 32-bit and 64-bit servers, the Kotlin runtime, and the Lua bootstrap.\n\n'
+            printf 'Merge the bundled `garrysmod/` directory into your server and set `GMOD_JAVA_HOME` to a matching Java 21+ installation.\n'
+            printf '\n<!-- gmod-kt-build: %s -->\n' "$GITHUB_RUN_NUMBER"
+          } > "$notes"
+
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            if draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft); then
+              if [[ "$draft" == true ]]; then
+                gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber
+                gh release edit "$GITHUB_REF_NAME" --draft=false --prerelease=false --notes-file "$notes"
+              fi
+            else
+              gh release create "$GITHUB_REF_NAME" "${assets[@]}" --verify-tag \
+                --title "$GITHUB_REF_NAME" --notes-file "$notes"
+            fi
+          elif previous_notes=$(gh release view nightly --json body --jq .body); then
+            # Builds can finish in a different order than their pushes.
+            marker='<!-- gmod-kt-build: ([0-9]+) -->'
+            if [[ "$previous_notes" =~ $marker ]] && (( BASH_REMATCH[1] > GITHUB_RUN_NUMBER )); then
+              exit 0
+            fi
+            gh release upload nightly "${assets[@]}" --clobber
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/nightly" \
+              -f sha="$GITHUB_SHA" -F force=true
+            gh release edit nightly --prerelease --latest=false --notes-file "$notes"
+          else
+            gh release create nightly "${assets[@]}" --target "$GITHUB_SHA" --prerelease \
+              --latest=false --title "Nightly (development build)" --notes-file "$notes"
+          fi

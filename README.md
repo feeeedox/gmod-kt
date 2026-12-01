@@ -46,18 +46,25 @@ The JVM stays running while the next Lua session restores the modules.
 
 ## Build
 
+GitHub Releases contains a rolling `nightly` prerelease for branch pushes and
+separate releases for pushed tags. Each ZIP contains the Linux and Windows
+32-bit and 64-bit binaries, the Kotlin runtime libraries, and the Lua bootstrap.
+Merge the archive's `garrysmod/` directory into your server installation.
+
 Requirements:
 
-- Linux
+- Linux with g++ or Windows with MSVC
 - JDK 21+
-- g++
 - [Facepunch module headers](https://github.com/Facepunch/gmod-module-base)
 
 ```sh
 ./gradlew stageCore -Parch=64
 ```
 
-Use `-Parch=32` for 32-bit servers or `-PgmodHeaders=/path/to/include`
+On Windows, run `gradlew.bat stageCore -Parch=64` from the x64 MSVC developer
+prompt. For 32-bit builds, use the x86 prompt and `-Parch=32`.
+
+Use `-Parch=32` for 32-bit Linux servers or `-PgmodHeaders=/path/to/include`
 to specify a different header location.
 
 Copy `build/dist/garrysmod/` into your server's `garrysmod/` directory.

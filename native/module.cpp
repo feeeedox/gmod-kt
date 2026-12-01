@@ -10,8 +10,8 @@ GMOD_DLL_EXPORT int gmod13_open(lua_State *state) {
         return 0;
     }
 
-    const pthread_t current = pthread_self();
-    pthread_t unclaimed = 0;
+    const auto current = std::this_thread::get_id();
+    std::thread::id unclaimed;
     if (!ownerThread.compare_exchange_strong(unclaimed, current) && unclaimed != current) {
         LUA->ThrowError("Kotlin core opened on a different thread; restart server");
         return 0;

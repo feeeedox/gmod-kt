@@ -6,9 +6,9 @@
 #include <atomic>
 #include <cstdint>
 #include <map>
-#include <pthread.h>
 #include <set>
 #include <string>
+#include <thread>
 
 using namespace GarrysMod::Lua;
 
@@ -39,7 +39,7 @@ struct StateFrame {
     }
 };
 
-extern std::atomic<pthread_t> ownerThread;
+extern std::atomic<std::thread::id> ownerThread;
 extern std::atomic<bool> poisoned;
 extern unsigned javaDepth;
 

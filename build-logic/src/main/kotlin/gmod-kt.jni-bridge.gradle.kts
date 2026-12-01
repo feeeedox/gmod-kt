@@ -1,6 +1,7 @@
 import gmod.kt.CompileBridge
 import gmod.kt.JniBridgeExtension
 import gmod.kt.bridgeLibraryName
+import gmod.kt.windowsBuildHost
 
 val archArg = providers.gradleProperty("arch").orNull
 val bitsArg = providers.gradleProperty("gmodBits").orNull
@@ -18,10 +19,14 @@ val jniBridge = extensions.create<JniBridgeExtension>("jniBridge").apply {
     )
     jdkHome.convention(providers.environmentVariable("JAVA_HOME").orElse(System.getProperty("java.home")))
     compilerArgs.convention(
-        listOf(
-            "-std=c++17", "-O2", "-shared", "-fPIC", "-fvisibility=hidden",
-            "-fno-exceptions", "-fno-rtti", "-Wl,-z,nodelete",
-        ),
+        if (windowsBuildHost) {
+            listOf("/nologo", "/std:c++17", "/O2", "/LD", "/MT", "/EHsc")
+        } else {
+            listOf(
+                "-std=c++17", "-O2", "-shared", "-fPIC", "-fvisibility=hidden",
+                "-fno-exceptions", "-fno-rtti", "-Wl,-z,nodelete",
+            )
+        },
     )
 }
 

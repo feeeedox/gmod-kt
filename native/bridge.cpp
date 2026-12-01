@@ -11,7 +11,7 @@ jmethodID closeMethod = nullptr;
 ILuaBase *activeLua = nullptr;
 lua_State *currentState = nullptr;
 
-std::atomic<pthread_t> ownerThread{0};
+std::atomic<std::thread::id> ownerThread{std::thread::id{}};
 std::atomic<bool> poisoned{false};
 unsigned javaDepth = 0;
 
@@ -24,7 +24,7 @@ std::map<int, UserToken> userTokens;
 int userdataTableRef = -1;
 
 bool isOwnerThread() {
-    return ownerThread.load(std::memory_order_acquire) == pthread_self();
+    return ownerThread.load(std::memory_order_acquire) == std::this_thread::get_id();
 }
 
 ILuaBase *checkedLua(JNIEnv *env, jlong ptr) {
