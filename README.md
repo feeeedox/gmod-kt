@@ -23,6 +23,7 @@ Write Garry's Mod binary modules in Kotlin using JNI and HotSpot.
 - [How it works](#how-it-works)
 - [Build](#build)
 - [Development](#development)
+    - [Base project](#base-project)
     - [Gradle](#gradle)
     - [Module structure](#module-structure)
 - [Usage](#usage)
