@@ -8,15 +8,13 @@
    <div align="center">
       <p></p>
       <div align="center">
-         <img src="https://shieldcn.dev/group/github/stars/feeeedox/gmsv_mongo+github/forks/feeeedox/gmsv_mongo+github/license/feeeedox/gmsv_mongo.svg?variant=ghost&theme=zinc">
+         <img src="https://shieldcn.dev/group/github/stars/feeeedox/gmod-kt+github/forks/feeeedox/gmod-kt+github/license/feeeedox/gmod-kt.svg?variant=ghost&theme=zinc">
          <p></p>
-         <img src="https://shieldcn.dev/flag/de.svg?theme=zinc"> <img src="https://www.shieldcn.dev/github/release/feeeedox/gmsv_mongo.svg?size=sm&theme=zinc">
+         <img src="https://shieldcn.dev/flag/de.svg?theme=zinc"> <img src="https://www.shieldcn.dev/github/release/feeeedox/gmod-kt.svg?size=sm&theme=zinc">
       </div>
       <br>
    </div>
 </h1>
-
-# gmod-kt
 
 Write Garry's Mod binary modules in Kotlin using JNI and HotSpot.
 
@@ -57,7 +55,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("ovh.fedox.gmod-kt-core:gmod-kt-api:TAG")
+    compileOnly("ovh.fedox.gmod-kt:gmod-kt-api:TAG")
 }
 ```
 
