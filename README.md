@@ -1,181 +1,171 @@
-<h1 align="center">
-   <img src="./.github/assets/logo.png" width="70px" /> 
-   <br>
-      gmod-kt
-   <br>
-   <img src="./.github/assets/bar.png" width="600px" /> 
-   <br>   
-   <div align="center">
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/header/gradient.svg?title=SimpleWiki&subtitle=A+file-based+documentation+engine+designed+for+creating+fast+and+customizable+wiki+systems.&mode=dark&image=https%3A%2F%2Fi.imgur.com%2Fpih2O1r.png&overlay=0.65">
+    <source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/header/gradient.svg?title=SimpleWiki&subtitle=A+file-based+documentation+engine+designed+for+creating+fast+and+customizable+wiki+systems.&mode=light&image=https%3A%2F%2Fi.imgur.com%2FBn3XJNb.png&overlay=0.65">
+    <img alt="SimpleWiki Header" src="https://shieldcn.dev/header/gradient.svg?title=SimpleWiki&subtitle=A+file-based+documentation+engine+designed+for+creating+fast+and+customizable+wiki+systems.&mode=light&image=https%3A%2F%2Fi.imgur.com%2FBn3XJNb.png&overlay=0.65">
+  </picture>
+</p>
+
+<div align="center">
+  <p></p>
+  <div align="center">
+      <img src="https://shieldcn.dev/group/github/stars/feeeedox/simplewiki+github/forks/feeeedox/simplewiki+github/license/feeeedox/simplewiki?variant=ghost&theme=zinc">
       <p></p>
-      <div align="center">
-         <img src="https://shieldcn.dev/group/github/stars/feeeedox/gmod-kt+github/forks/feeeedox/gmod-kt+github/license/feeeedox/gmod-kt.svg?variant=ghost&theme=zinc">
-         <p></p>
-         <img src="https://shieldcn.dev/flag/de.svg?theme=zinc"> <img src="https://www.shieldcn.dev/github/release/feeeedox/gmod-kt.svg?size=sm&theme=zinc">
-      </div>
-      <br>
-   </div>
-</h1>
+      <img src="https://shieldcn.dev/flag/de.svg?theme=zinc">
+  </div>
+  <br>
+</div>
 
-Write Garry's Mod binary modules in Kotlin using JNI and HotSpot.
+<p align="center">
 
-## Table of contents
+## 📋 Table of Contents
 
-- [How it works](#how-it-works)
-- [Build](#build)
-- [Development](#development)
-    - [Base project](#base-project)
-    - [Gradle](#gradle)
-    - [Module structure](#module-structure)
-- [Usage](#usage)
-- [Lua API](#lua-api)
-- [Benchmarks](#benchmarks)
-- [Testing](#testing)
-- [AI usage](#ai-usage)
+- [🚀 Quick Start](#-quick-start)
+- [✨ Features](#-features)
+- [🛠️ Installation](#%EF%B8%8F-installation)
+- [🏆 Acknowledgments](#-acknowledgments)
+- [📄 License](#-license)
+- [📞 Contact](#-contact)
 
-## How it works
+## 🚀 Quick Start
 
-SRCDS loads the native bridge, which starts a HotSpot JVM inside the server.
-`kotlin.load()` opens the module JAR and calls `IModule.load()` on the entry
-class named in its manifest. [JVM startup](native/jvm.cpp)
-[Module loading](src/main/kotlin/gmod/internal/RuntimeEngine.kt)
+```bash
+# Clone the repository
+git clone https://github.com/feeeedox/simplewiki.git
 
-Registered Lua callbacks enter Kotlin through JNI on the engine thread.
-Kotlin uses `ILua` to read arguments and push results onto the Lua stack.
-On a map change, the core unloads modules and invalidates their Lua handles.
-The JVM stays running while the next Lua session restores the modules.
-[Callback bridge](native/lua_functions.cpp)
+# Navigate to project directory
+cd simplewiki
 
-## Build
+# Install dependencies
+bun install
 
-GitHub Releases contains a rolling `nightly` prerelease for branch pushes and
-separate releases for pushed tags. Each ZIP contains the Linux and Windows
-32-bit and 64-bit binaries, the Kotlin runtime libraries, and the Lua bootstrap.
-Merge the archive's `garrysmod/` directory into your server installation.
-
-Requirements:
-
-- Linux with g++ or Windows with MSVC
-- JDK 21+
-- [Facepunch module headers](https://github.com/Facepunch/gmod-module-base)
-
-```sh
-./gradlew stageCore -Parch=64
+# Start the development server
+bun dev
 ```
 
-On Windows, run `gradlew.bat stageCore -Parch=64` from the x64 MSVC developer
-prompt. For 32-bit builds, use the x86 prompt and `-Parch=32`.
+## ✨ Features
 
-Use `-Parch=32` for 32-bit Linux servers or `-PgmodHeaders=/path/to/include`
-to specify a different header location.
+- Fast static site generation
+- Markdown and MDC support
+- File-based content management
+- Automatic navigation generation
+- Tailwind CSS powered design
+- Custom Vue component support
+- Built for documentation and knowledge bases
 
-Copy `build/dist/garrysmod/` into your server's `garrysmod/` directory.
+## 🛠️ Installation
 
-Set the following environment variables before starting SRCDS:
+To install SimpleWiki, check out the [installation guide](https://feeeedox.github.io/simplewiki/getting-started/installation) for detailed instructions.
 
-```sh
-export GMOD_JAVA_HOME=/path/to/jdk
-```
+## 🏆 Acknowledgments
 
-Alternatively, start SRCDS with `GMOD_JAVA_HOME=/path/to/java  ./srcds_run ...`.
+### Contributors
 
-The JDK must match the server architecture.
+<div align="center">
 
-## Development
+<a href="https://github.com/feeeedox/simplewiki/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=feeeedox/simplewiki" />
+</a>
 
-### Base project
+</div>
 
-You can use this base project to create your own module. It already has the
-dependencies and build scripts set up. You can also use the `gmod-kt-api`
-and `gmod-kt-utils` modules as dependencies in your own project. The base project is available on
-GitHub: [feeeedox/gmod-kt-base](https://github.com/feeeedox/gmod-kt-base)
+### Tools & Libraries Used
 
-### Gradle
+<img src="https://img.shields.io/badge/Nuxt-4-00DC82?style=flat&logo=nuxt.js">
+<img src="https://img.shields.io/badge/TailwindCSS-4-06B6D4?style=flat&logo=tailwindcss">
+<img src="https://img.shields.io/badge/Markdown-MDC-black?style=flat&logo=markdown">
 
-```kotlin
-repositories {
-    maven("https://jitpack.io")
-}
+### 🎨 Assets & Icons Credits
 
-dependencies {
-    compileOnly("com.github.feeeedox.gmod-kt:gmod-kt-api:TAG")
-}
-```
+To match the authentic, classic Wiki aesthetics, this project uses a curated collection of classic skeuomorphic and photorealistic web icons:
 
-Alternatively, build the API locally using `./gradlew apiJar`.
+- **[Oxygen Icons](https://kde.org/)** – Used for some icons, glossy 3D look. Licensed under the [LGPL](https://www.gnu.org/licenses/lgpl-3.0.html).
 
-### Module structure
+### Inspiration
 
-Implement [`IModule`](src/main/kotlin/gmod/IModule.kt) and specify your
-entry class in the JAR manifest:
+This project was inspired by:
 
-```text
-Gmod-Module-Class: com.example.ExampleModule
-```
+- [MediaWiki](https://www.mediawiki.org/wiki/MediaWiki) - For the design and structure
+- [DokuWiki](https://www.dokuwiki.org/) - For the simplicity and file-based approach
+- [MkDocs](https://www.mkdocs.org/) - For the static site generation and Markdown support
 
-Your entry class must have a public no-arg constructor.
+## 💰 Support the Project
 
-Install your module and its dependencies as follows:
+If you like the project, there are several ways you can support it:
 
-```text
-garrysmod/kotlin/
-├── modules/
-│   ├── example.jar
-│   └── example/
-│       └── lib/
-└── autoload.txt
-```
+### 🌟 Star the Repository
 
-The core already provides the API and Kotlin standard library.
+Give the project a star on GitHub!
 
-## Usage
+### ☕ Buy Me a Coffee
 
-```lua
-kotlin.load("example")
-kotlin.unload("example")
-kotlin.status()
-```
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/feeeedox)
 
-Add module JAR names without `.jar` to `garrysmod/kotlin/autoload.txt`.
-The core loads them from `lua/autorun/server/000_gmod_kt.lua`, so their Lua APIs
-are available to later server autorun scripts. Use `InitPostEntity` for work
-that depends on map entities. Loaded modules are restored after map changes.
+### 💝 Sponsor
 
-## Lua API
+[![GitHub Sponsors](https://img.shields.io/badge/sponsor-30363D?style=for-the-badge&logo=GitHub-Sponsors&logoColor=#white)](https://github.com/sponsors/feeeedox)
 
-- [IModule](src/main/kotlin/gmod/IModule.kt)
-- [ILua](src/main/kotlin/gmod/ILua.kt)
-- [Lua types](src/main/kotlin/gmod/LuaTypes.kt)
-- [Examples](demo/README.md)
+### 🗣️ Spread the Word
 
-Only access the Lua API from the engine thread and keep the stack balanced.
+- Share on social media
+- Write a blog post
+- Tell your friends and colleagues
 
-## Benchmarks
+## 🔐 Security
 
-These measurements come from an earlier core build on 32-bit Linux SRCDS
-with Java 21. The heavy profile measured 200 ticks per case after warm-up.
+### Reporting Security Vulnerabilities
 
-| Operation                        |       Mean |        P95 |
-|----------------------------------|-----------:|-----------:|
-| JNI empty callback               |   0.265 µs |   0.430 µs |
-| JNI addition                     |   0.328 µs |   0.546 µs |
-| JNI uppercase, 21 B              |   0.855 µs |   1.299 µs |
-| JNI uppercase, 4 KiB             |   6.003 µs |  10.010 µs |
-| Lua xorshift, 200,000 iterations | 271.525 µs | 337.866 µs |
-| JVM xorshift, 200,000 iterations | 281.243 µs | 315.725 µs |
+If you discover a security vulnerability, please send an email to f3dox@proton.me. All security vulnerabilities will be promptly addressed.
 
-A batch of 1,024 JNI additions took up to 0.583 ms of the 15 ms tick budget.
+## 📄 License
 
-## Testing
+This project is licensed under the MIT License—see the [LICENSE](LICENSE) file for details.
 
-```sh
-./gradlew test
-```
+## 📞 Contact
 
-## AI usage
+### Project Maintainer
 
-I used AI to help with benchmarking and the C++ JNI bridge. I write most of my
-projects myself without AI. I started gmod-kt as an experiment and to give
-myself a base for writing Garry's Mod modules in Kotlin, a language I enjoy.
+**Florian** - [@feeeedox](https://github.com/feeeedox)
 
-I enjoy seeing what people create and the ideas they bring to life. To me, AI is a tool that can support the development
-process, but it should never replace the creativity, understanding, and ownership behind a project.
+### Get in Touch
+
+<div align="center">
+
+<a href="https://github.com/feeeedox" target="_blank">
+<img src=https://img.shields.io/badge/github-%2324292e.svg?&style=for-the-badge&logo=github&logoColor=white alt=github style="margin-bottom: 5px;" />
+</a>
+<a href="https://instagram.com/feeeedox" target="_blank">
+<img src=https://img.shields.io/badge/instagram-%23000000.svg?&style=for-the-badge&logo=instagram&logoColor=white alt=instagram style="margin-bottom: 5px;" />
+</a>
+<a href="https://codepen.com/Fedox-die-Ente" target="_blank">
+<img src=https://img.shields.io/badge/codepen-%23131417.svg?&style=for-the-badge&logo=codepen&logoColor=white alt=codepen style="margin-bottom: 5px;" />
+</a>
+<a href="https://stackoverflow.com/users/16288266" target="_blank">
+<img src=https://img.shields.io/badge/stackoverflow-%23F28032.svg?&style=for-the-badge&logo=stackoverflow&logoColor=white alt=stackoverflow style="margin-bottom: 5px;" />
+</a>
+<a href="mailto:f3dox@proton.me" target="_blank">
+<img src=https://img.shields.io/badge/Proton%20Mail-6D4AFF?&style=for-the-badge&logo=protonmail&logoColor=fff alt=mail style="margin-bottom: 5px;" />
+</a>
+
+</div>
+
+### Project Links
+
+- **Documentation**: [feeeedox.github.io/simplewiki/getting-started/installation](https://feeeedox.github.io/simplewiki/getting-started/installation)
+- **Demo**: [feeeedox.github.io/simplewiki](https://feeeedox.github.io/simplewiki)
+- **Issues**: [GitHub Issues](https://github.com/feeeedox/simplewiki/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/feeeedox/simplewiki/discussions)
+
+---
+
+<div align="center">
+
+**[⬆ Back to Top](#-simplewiki)**
+
+Made with ❤️ by [Florian](https://github.com/feeeedox)
+
+![Profile views](https://visitor-badge.laobi.icu/badge?page_id=feeeedox&left_text=Profile+views)
+
+</div>
+
+---
