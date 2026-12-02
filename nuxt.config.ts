@@ -38,10 +38,10 @@ export default defineNuxtConfig({
     asyncContext: true,
   },
   app: {
-    baseURL: "/simplewiki/", // Change this to your desired base URL, or remove it if you want to serve from the root.
-    cdnURL: "/simplewiki/", // Change this to your desired CDN URL, or remove it if you want to serve from the root.
+    baseURL: "/gmod-kt/", // Change this to your desired base URL, or remove it if you want to serve from the root.
+    cdnURL: "/gmod-kt/", // Change this to your desired CDN URL, or remove it if you want to serve from the root.
     head: {
-      base: { href: "/simplewiki/" }, // Change this to your desired base URL, or remove it if you want to serve from the root.
+      base: { href: "/gmod-kt/" }, // Change this to your desired base URL, or remove it if you want to serve from the root.
       link: [
         { rel: "icon", href: "favicon.ico", sizes: "32x32" },
 

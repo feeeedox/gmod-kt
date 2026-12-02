@@ -1,3 +1,3 @@
 export default defineAppConfig({
-    wikiName: 'SimpleWiki',
+    wikiName: 'gmod-kt',
 })
