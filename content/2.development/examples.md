@@ -303,5 +303,8 @@ items:
   - title: "Module Development"
     to: "/development/modules"
     description: "How a custom module is structured."
+  - title: "Utility Module Examples"
+    to: "/utility-module/lua-helpers"
+    description: "Export functions, call Lua libraries, and convert tables with gmod-kt-utils."
 ---
 ::

@@ -110,5 +110,8 @@ items:
   - title: "Examples"
     to: "/development/examples"
     description: "Ready-made modules from the Demo project."
+  - title: "Utility Module"
+    to: "/utility-module/setup"
+    description: "Add gmod-kt-utils to your Gradle module."
 ---
 ::
