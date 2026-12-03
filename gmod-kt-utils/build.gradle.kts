@@ -11,7 +11,10 @@ gmodModule {
 }
 
 dependencies {
-    compileOnly(files(rootProject.tasks.named<Jar>("apiJar")))
+    val apiJar = files(rootProject.tasks.named<Jar>("apiJar"))
+    compileOnly(apiJar)
+    testImplementation(apiJar)
+    testImplementation(kotlin("test-junit"))
 }
 
 java {

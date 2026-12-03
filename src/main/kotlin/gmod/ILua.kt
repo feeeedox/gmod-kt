@@ -140,8 +140,15 @@ interface ILua {
     /** Pushes a managed C closure with no upvalues. Use [releaseFunction] to disable it before unload. */
     fun pushCFunction(callback: LuaCallback): LuaFunction
 
+    /** Pushes a managed callback with a name to use in error diagnostics. */
+    fun pushCFunction(name: String, callback: LuaCallback): LuaFunction = pushCClosure(0, name, callback)
+
     /** Consumes up to 59 values from the top as upvalues, then pushes the managed closure. */
     fun pushCClosure(upvalues: Int, callback: LuaCallback): LuaFunction
+
+    /** Pushes a managed closure with a name to use in error diagnostics. */
+    fun pushCClosure(upvalues: Int, name: String, callback: LuaCallback): LuaFunction =
+        pushCClosure(upvalues, callback)
 
     /** Copies an upvalue of the current managed callback to the top. The first upvalue has index 1. */
     fun pushUpvalue(index: Int)
@@ -183,6 +190,16 @@ interface ILua {
 
     /** Raises a Kotlin [LuaException] for a 1-based argument without a native Lua long jump. */
     fun argError(argument: Int, message: String): Nothing
+
+    /** Raises an argument error with a name from the callback's Lua API. */
+    fun argError(argument: Int, name: String, message: String): Nothing =
+        argError(argument, "$name: $message")
+
+    /**
+     * Attaches a caller label to diagnostics for the current callback. Pass a label from the
+     * calling context, such as a server-side player ID, or null to clear it.
+     */
+    fun setCallbackActor(actor: String?) {}
 
     companion object {
         /** Pass as the result count to [call] or [pCall] to keep all Lua return values. */

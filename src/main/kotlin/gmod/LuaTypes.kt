@@ -74,4 +74,4 @@ class LuaReference internal constructor()
 class LuaFunction internal constructor(internal val id: Int)
 
 /** Raised by [ILua.call] on a Lua error, and by Kotlin code to report a Lua-facing error. */
-class LuaException(message: String) : RuntimeException(message)
+open class LuaException(message: String) : RuntimeException(message)

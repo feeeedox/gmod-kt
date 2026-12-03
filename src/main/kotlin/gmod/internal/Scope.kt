@@ -15,4 +15,4 @@ internal class Scope(val loader: ClassLoader, val id: String = "core") {
     var callable = false
 }
 
-internal data class Callback(val scope: Scope, val function: LuaCallback)
+internal data class Callback(val scope: Scope, val function: LuaCallback, val name: String?)

@@ -1,5 +1,6 @@
 package gmod.internal
 
+import gmod.LuaException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -31,6 +32,14 @@ class NativeLuaTest {
     fun expiredViewRejectsStackAccess() = withLua {
         invalidate()
         assertFailsWith<IllegalStateException> { top }
+    }
+
+    @Test
+    fun identifiesArgumentFailuresSeparatelyFromLuaCallFailures() = withLua {
+        val invalidArgument: LuaException = assertFailsWith<LuaArgumentException> {
+            argError(1, "amount", "expected an integer")
+        }
+        assertEquals("Bad argument #1 (amount): expected an integer", invalidArgument.message)
     }
 
     private fun withLua(action: NativeLua.() -> Unit) {

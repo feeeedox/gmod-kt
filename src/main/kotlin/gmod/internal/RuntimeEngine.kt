@@ -38,6 +38,7 @@ internal class RuntimeEngine(
     private var owner: Thread? = null
     private var active = false
     private var callbackDepth = 0
+    private var readingCallSite = false
     private var managing = false
 
     private inline fun <T> withLoader(loader: ClassLoader, action: () -> T): T {
@@ -156,7 +157,7 @@ internal class RuntimeEngine(
             val api = top
 
             fun bind(name: String, callback: LuaCallback) {
-                pushCFunction(callback)
+                pushCFunction("$CORE_GLOBAL.$name", callback)
                 setField(api, name)
             }
 
@@ -414,12 +415,11 @@ internal class RuntimeEngine(
             require(count in 0..minOf(128, lua.top)) { "Invalid callback result count" }
             count
         } catch (e: Throwable) {
-            report(e)
-
             try {
                 trim(address, initialTop)
+                val message = reportCallbackFailure(lua, entry, e)
                 access.pushNil(address)
-                access.pushString(address, (e.message ?: e.javaClass.simpleName).encodeToByteArray())
+                access.pushString(address, message.encodeToByteArray())
                 2
             } catch (_: Throwable) {
                 -1
@@ -428,6 +428,30 @@ internal class RuntimeEngine(
             lua.invalidate()
             callbackDepth--
         }
+    }
+
+    private fun reportCallbackFailure(lua: NativeLua, entry: Callback, error: Throwable): String {
+        val site = if (readingCallSite) null else {
+            readingCallSite = true
+            try {
+                runCatching { lua.findLuaCallSite() }.getOrNull()
+            } finally {
+                readingCallSite = false
+            }
+        }
+        val name = entry.name ?: site?.name ?: "Lua callback"
+        val detail = error.message ?: error.javaClass.simpleName
+        val message = "${name.asDiagnosticLine()}: $detail"
+        val context = buildString {
+            site?.location?.let { append(" | Lua: ${it.asDiagnosticLine()}") }
+            lua.callbackActor?.takeIf { it.isNotBlank() }?.let {
+                append(" | caller: ${it.take(128).asDiagnosticLine()}")
+            }
+        }
+
+        System.err.println("[gmod-kt] [${entry.scope.id}] ${message.asDiagnosticLine()}$context")
+        if (error !is LuaArgumentException) error.printStackTrace()
+        return message
     }
 
     fun close(address: Long): Int {

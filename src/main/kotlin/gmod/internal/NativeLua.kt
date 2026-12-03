@@ -24,6 +24,9 @@ internal class NativeLua(
     private val startTop = access.top(address)
     private val previous = current.get()
 
+    internal var callbackActor: String? = null
+        private set
+
     init {
         current.set(this)
     }
@@ -295,12 +298,18 @@ internal class NativeLua(
         check(id > 0) { "Lua global '$name' already exists or registration failed" }
 
         scope.registrations[id] = name
-        callbacks[id] = Callback(scope, callback)
+        callbacks[id] = Callback(scope, callback, name)
     }
 
     override fun pushCFunction(callback: LuaCallback): LuaFunction = pushCClosure(0, callback)
 
-    override fun pushCClosure(upvalues: Int, callback: LuaCallback): LuaFunction {
+    override fun pushCClosure(upvalues: Int, callback: LuaCallback): LuaFunction =
+        pushManagedClosure(upvalues, null, callback)
+
+    override fun pushCClosure(upvalues: Int, name: String, callback: LuaCallback): LuaFunction =
+        pushManagedClosure(upvalues, name, callback)
+
+    private fun pushManagedClosure(upvalues: Int, name: String?, callback: LuaCallback): LuaFunction {
         canAllocate(scope.registrations.size)
         canConsume(upvalues)
         require(upvalues <= 59) { "Too many upvalues" }
@@ -310,7 +319,7 @@ internal class NativeLua(
         check(id > 0) { "Could not create closure" }
 
         scope.registrations[id] = null
-        callbacks[id] = Callback(scope, callback)
+        callbacks[id] = Callback(scope, callback, name)
         return LuaFunction(id)
     }
 
@@ -423,6 +432,17 @@ internal class NativeLua(
 
     override fun argError(argument: Int, message: String): Nothing {
         lua()
-        throw LuaException("Bad argument #$argument: $message")
+        throw LuaArgumentException(argument, null, message)
+    }
+
+    override fun argError(argument: Int, name: String, message: String): Nothing {
+        lua()
+        throw LuaArgumentException(argument, name, message)
+    }
+
+    override fun setCallbackActor(actor: String?) {
+        lua()
+        check(callbackId != 0) { "Callback actor is only available during a Lua callback" }
+        callbackActor = actor
     }
 }
