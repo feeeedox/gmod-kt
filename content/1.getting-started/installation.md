@@ -1,102 +1,94 @@
 ---
-title: Installation
-description: Learn how to set up your own SimpleWiki instance and start creating documentation.
+title: Build & Installation
+description: Build, install, and configure gmod-kt on the SRCDS server.
 navigation:
   title: Installation
   order: 2
 ---
 
-# Installation
+# Build & Installation
 
-Setting up **SimpleWiki** only takes a few minutes. Clone the repository, install the dependencies, and start editing the Markdown files to build your own wiki.
-
----
+:hatnote[This page describes how to build the core and set it up on an SRCDS server.]
 
 ## Requirements
 
-Before you begin, make sure you have the following installed:
-
-- **Node.js** 20 or newer
-- **npm**, **pnpm**, **yarn**, or **bun**
-- **Git**
-
+::field-table
 ---
-
-## Clone the Repository
-
-Clone the project from GitHub and navigate into the project directory.
-
-```bash
-git clone https://github.com/feeeedox/simplewiki.git
-cd simplewiki
-```
-
+items:
+    OS: "Linux (g++) or Windows (MSVC)"
+    JDK: "21 or newer"
+    Header: "Facepunch gmod-module-base"
 ---
+::
 
-## Install Dependencies
+::info-box{type="important"}
+The JDK version used must match the **server architecture** (32-bit or 64-bit JDK).
+::
 
-Install all required packages using your preferred package manager.
+## Build The Core
 
-```bash
-npm install
-```
+::steps
+    :::div{title="Prepare Repository"}
+    Make sure that the [Facepunch module headers](https://github.com/Facepunch/gmod-module-base) are available, either in the default path or via `-PgmodHeaders`.
+    :::
+    :::div{title="Start Build"}
+    Build the core for the target architecture, use `-Parch=32` for 32-bit or `-Parch=64` for 64-bit.
 
-or
+    ```bash
+    ./gradlew stageCore -Parch=64
+    ```
+    ::: 
+    :::div{title="Copy Files"}
+    Copy `build/dist/garrysmod` into the `garrysmod` folder of your server.
+    ::: 
+    :::div{title="Set Environment Variables"}
+    Set `GMOD_JAVA_HOME` to the JDK path, before starting the server:
+    
+    ```bash
+    export GMOD_JAVA_HOME=/path/to/jdk
+    ```
+    :::
+::
 
-```bash
-pnpm install
-```
+## Platform Specific Notes
 
+::tabs
+    :::div{title="Linux"}
+    Linux builds require `g++`. For 32-bit servers, use `-Parch=32`:
+    
+    ```bash
+    ./gradlew stageCore -Parch=32
+    ```
+    :::
+    :::div{title="Windows"}
+    Windows builds require MSVC. For 32-bit servers, use `-Parch=32`:
+    ```bash
+    gradlew.bat stageCore -Parch=32
+    ```
+    :::
+::
+
+## Releases
+
+GitHub Releases includes a rolling `nightly` prerelease for branch pushes, as well as separate releases for pushed tags.
+
+::field-table
 ---
-
-## Start the Development Server
-
-Launch the development server.
-
-```bash
-npm run dev
-```
-
-Your wiki will now be available at:
-
-```
-http://localhost:3000
-```
-
-Any changes you make to the Markdown files are reflected instantly thanks to hot module replacement (HMR).
-
+items:
+    Content: "Linux- and Windows-Binaries (32-/64-Bit)"
+    Additional: "Kotlin-Runtime-Libraries und Lua-Bootstrap"
+    Installation: "Merge garrysmod/-Folder into your server."
 ---
+::
 
-## Updating SimpleWiki
-
-Keeping your SimpleWiki installation up to date is simple. The included upgrade script downloads the latest framework files while preserving your own content and configuration.
-
-Run:
-
-```bash
-node upgrade.mjs
-```
-
-### Preview an Upgrade
-
-To see what would be updated without changing any files:
-
-```bash
-node upgrade.mjs --dry-run
-```
-
-### Update from another Branch
-
-You can also update from a different branch, for example the development branch:
-
-```bash
-node upgrade.mjs --branch=dev
-```
-
-::info-box{type="info"}
-The upgrade script preserves your personal content, including:
-- `content/`
-- `public/`
-- `app/app.config.ts`
-Framework files such as components, pages, and configuration files are updated automatically.
+::see-also
+---
+items:
+  - title: "Module Development"
+    to: "/development/modules"
+    description: "Implement IModule and integrate the module into your server."
+  - title: "Lua API (ILua)"
+    to: "/development/lua-api"
+    description: "Reference of the stack-based Lua API."
+---
 ::
